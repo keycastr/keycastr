@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B762CA51410D4FC2A63A1201 /* SvelteVisualizerTests.m in Sources */ = {isa = PBXBuildFile; fileRef = B762CA51410D4FC2A63A1202 /* SvelteVisualizerTests.m */; };
 		1DB8252D2226E86500E123AA /* Minimal-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 1DB825292226E86500E123AA /* Minimal-Info.plist */; };
 		1DB8253E2226E8D100E123AA /* MinimalVisualizer.m in Sources */ = {isa = PBXBuildFile; fileRef = 1DB8252A2226E86500E123AA /* MinimalVisualizer.m */; };
 		1DB825402226EC2100E123AA /* Minimal.kcplugin in CopyFiles */ = {isa = PBXBuildFile; fileRef = 1DB8253C2226E8A000E123AA /* Minimal.kcplugin */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -341,6 +342,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		B762CA51410D4FC2A63A1202 /* SvelteVisualizerTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SvelteVisualizerTests.m; sourceTree = "<group>"; };
 		1058C7A1FEA54F0111CA2CBB /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = /System/Library/Frameworks/Cocoa.framework; sourceTree = "<absolute>"; };
 		1DB825272226E86500E123AA /* MinimalVisualizer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MinimalVisualizer.h; sourceTree = "<group>"; };
 		1DB825292226E86500E123AA /* Minimal-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "Minimal-Info.plist"; sourceTree = "<group>"; };
@@ -682,6 +684,7 @@
 			isa = PBXGroup;
 			children = (
 				AFC1721D2377CFF500292155 /* Info.plist */,
+				B762CA51410D4FC2A63A1202 /* SvelteVisualizerTests.m */,
 				AF20BE722C1E21B3008B758E /* KCDefaultVisualizerTests.m */,
 				AFC1721B2377CFF500292155 /* KCKeystrokeConversionTests.m */,
 				AFAA2BB72A991B39007C7BAA /* KCMouseEventVisualizerTests.m */,
@@ -1157,6 +1160,7 @@
 				AF20BE732C1E21B3008B758E /* KCDefaultVisualizerTests.m in Sources */,
 				AFF68CA12C05480600B98D92 /* KCUserDefaultsMigrationTests.m in Sources */,
 				AFC1721C2377CFF500292155 /* KCKeystrokeConversionTests.m in Sources */,
+				B762CA51410D4FC2A63A1201 /* SvelteVisualizerTests.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

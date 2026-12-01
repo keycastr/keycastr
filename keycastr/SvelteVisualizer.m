@@ -57,21 +57,35 @@
 	NSString *_displayedString;
 }
 
+@synthesize modifiersOnly = _modifiersOnly;
+
+- (void)setModifiersOnly:(BOOL)modifiersOnly
+{
+    if (_modifiersOnly == modifiersOnly) return;
+    _modifiersOnly = modifiersOnly;
+    [_displayedString autorelease];
+    _displayedString = nil;
+    [self setNeedsDisplay:YES];
+}
+
 -(void) drawRect:(NSRect)rect
 {
-	NSRect frame = [self frame];
+	NSRect frame = self.bounds;
 	[[NSColor clearColor] setFill];
 	NSRectFill(frame);
 
 	float oneQuarter = floorf(frame.size.width / 4);
+    CGFloat modifierHeight = self.modifiersOnly ? frame.size.height : 30.0;
 
 	[[NSColor colorWithCalibratedWhite:0 alpha:0.85] setFill];
 	NSBezierPath* bp = [NSBezierPath bezierPath];
 	[bp appendRoundedRect:frame radius:16];
-	[bp appendBezierPathWithRect:NSMakeRect(0,30,frame.size.width,1)];
-	[bp appendBezierPathWithRect:NSMakeRect(oneQuarter*1,0,1,30)];
-	[bp appendBezierPathWithRect:NSMakeRect(oneQuarter*2,0,1,30)];
-	[bp appendBezierPathWithRect:NSMakeRect(oneQuarter*3,0,1,30)];
+	if (!self.modifiersOnly) {
+        [bp appendBezierPathWithRect:NSMakeRect(0,30,frame.size.width,1)];
+    }
+	[bp appendBezierPathWithRect:NSMakeRect(oneQuarter*1,0,1,modifierHeight)];
+	[bp appendBezierPathWithRect:NSMakeRect(oneQuarter*2,0,1,modifierHeight)];
+	[bp appendBezierPathWithRect:NSMakeRect(oneQuarter*3,0,1,modifierHeight)];
 	[bp fill];
 	
 	NSMutableParagraphStyle* ps = [[NSMutableParagraphStyle alloc] init];
@@ -99,30 +113,30 @@
 	else
 		[attr setObject:[NSColor colorWithCalibratedWhite:1 alpha:0.5] forKey:NSForegroundColorAttributeName];
 	size = [shiftKeyString sizeWithAttributes:attr];
-	[shiftKeyString drawInRect:NSMakeRect(0,(30 - size.height) / 2.0,oneQuarter,size.height) withAttributes:attr];
+	[shiftKeyString drawInRect:NSMakeRect(0,(modifierHeight - size.height) / 2.0,oneQuarter,size.height) withAttributes:attr];
 
     if (_flags & NSEventModifierFlagControl)
 		[attr setObject:[NSColor whiteColor] forKey:NSForegroundColorAttributeName];
 	else
 		[attr setObject:[NSColor colorWithCalibratedWhite:1 alpha:0.5] forKey:NSForegroundColorAttributeName];
 	size = [controlKeyString sizeWithAttributes:attr];
-	[controlKeyString drawInRect:NSMakeRect(oneQuarter,(30 - size.height) / 2.0,oneQuarter,size.height) withAttributes:attr];
+	[controlKeyString drawInRect:NSMakeRect(oneQuarter,(modifierHeight - size.height) / 2.0,oneQuarter,size.height) withAttributes:attr];
 
     if (_flags & NSEventModifierFlagOption)
 		[attr setObject:[NSColor whiteColor] forKey:NSForegroundColorAttributeName];
 	else
 		[attr setObject:[NSColor colorWithCalibratedWhite:1 alpha:0.5] forKey:NSForegroundColorAttributeName];
 	size = [altKeyString sizeWithAttributes:attr];
-	[altKeyString drawInRect:NSMakeRect(oneQuarter*2,(30 - size.height) / 2.0,oneQuarter,size.height) withAttributes:attr];
+	[altKeyString drawInRect:NSMakeRect(oneQuarter*2,(modifierHeight - size.height) / 2.0,oneQuarter,size.height) withAttributes:attr];
 
     if (_flags & NSEventModifierFlagCommand)
 		[attr setObject:[NSColor whiteColor] forKey:NSForegroundColorAttributeName];
 	else
 		[attr setObject:[NSColor colorWithCalibratedWhite:1 alpha:0.5] forKey:NSForegroundColorAttributeName];
 	size = [commandKeyString sizeWithAttributes:attr];
-	[commandKeyString drawInRect:NSMakeRect(oneQuarter*3,(30 - size.height) / 2.0,oneQuarter,size.height) withAttributes:attr];
+	[commandKeyString drawInRect:NSMakeRect(oneQuarter*3,(modifierHeight - size.height) / 2.0,oneQuarter,size.height) withAttributes:attr];
 	
-	if (_displayedString != nil)
+	if (!self.modifiersOnly && _displayedString != nil)
 	{
 		[attr setObject:[NSColor whiteColor] forKey:NSForegroundColorAttributeName];
 		float fontSize = 48;
@@ -141,6 +155,7 @@
 
 - (void)noteKeyEvent:(KCKeycastrEvent *)event
 {
+    if (self.modifiersOnly) return;
     if (_displayedString) {
         [_displayedString autorelease];
         _displayedString = [[_displayedString stringByAppendingString:[event convertToString]] retain];
@@ -172,13 +187,19 @@
 @interface SvelteVisualizer ()
 
 @property (nonatomic, assign) BOOL displayAll;
+@property (nonatomic, assign) BOOL modifiersOnly;
+
+- (void)readPreferences;
 
 @end
 
 @implementation SvelteVisualizer {
 	NSWindow *_visualizerWindow;
 	SvelteVisualizerView *_visualizerView;
+    id _preferencesObserver;
 }
+
+@synthesize modifiersOnly = _modifiersOnly;
 
 -(NSString*) visualizerName
 {
@@ -204,28 +225,51 @@
     [_visualizerWindow setOpaque:NO];
     [_visualizerWindow setCollectionBehavior:NSWindowCollectionBehaviorCanJoinAllSpaces];
     
-    _visualizerView = [[SvelteVisualizerView alloc] initWithFrame:r];
+    _visualizerView = [[SvelteVisualizerView alloc] initWithFrame:NSMakeRect(0, 0, 200, 100)];
+    _visualizerView.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
     [_visualizerWindow setContentView:_visualizerView];
     
-    _displayAll = [[[NSUserDefaults standardUserDefaults] valueForKey:@"svelte.displayAll"] boolValue];
-    
-    // TODO: migrate away from using NSNotificationCenter for this, as it is far too chatty
+    [self readPreferences];
     __weak typeof(self) weakSelf = self;
-    [[NSNotificationCenter defaultCenter] addObserverForName:NSUserDefaultsDidChangeNotification
-                                                      object:nil
-                                                       queue:nil
-                                                  usingBlock:^(NSNotification * _Nonnull notification) {
-                                                      weakSelf.displayAll = [notification.object boolForKey:@"svelte.displayAll"];
-                                                  }];
-    
+    _preferencesObserver = [[[NSNotificationCenter defaultCenter]
+        addObserverForName:NSUserDefaultsDidChangeNotification
+                    object:NSUserDefaults.standardUserDefaults
+                     queue:NSOperationQueue.mainQueue
+                usingBlock:^(NSNotification *notification) {
+                    [weakSelf readPreferences];
+                }] retain];
+
     return self;
 }
 
 - (void)dealloc {
-    [[NSNotificationCenter defaultCenter] removeObserver:self];
+    if (_preferencesObserver) {
+        [[NSNotificationCenter defaultCenter] removeObserver:_preferencesObserver];
+        [_preferencesObserver release];
+    }
     [_visualizerWindow release];
     [_visualizerView release];
     [super dealloc];
+}
+
+- (void)readPreferences
+{
+    NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+    self.displayAll = [defaults boolForKey:@"svelte.displayAll"];
+    self.modifiersOnly = [defaults boolForKey:@"svelte.modifiersOnly"];
+}
+
+- (void)setModifiersOnly:(BOOL)modifiersOnly
+{
+    _modifiersOnly = modifiersOnly;
+    _visualizerView.modifiersOnly = modifiersOnly;
+    NSRect frame = _visualizerWindow.frame;
+    CGFloat height = modifiersOnly ? 36.0 : 100.0;
+    if (frame.size.height == height) return;
+    // Preserve the top edge when hiding or restoring the text area.
+    frame.origin.y += frame.size.height - height;
+    frame.size.height = height;
+    [_visualizerWindow setFrame:frame display:YES];
 }
 
 -(void) showVisualizer:(id)sender
@@ -252,6 +296,7 @@
 
 - (void)noteMouseEvent:(KCMouseEvent *)mouseEvent
 {
+    if (_modifiersOnly) return;
     NSEventMask eventMask = NSEventMaskFromType(mouseEvent.type);
     if (eventMask & (NSEventMaskLeftMouseDown | NSEventMaskRightMouseDown | NSEventMaskOtherMouseDown)) {
         [_visualizerView noteKeyEvent:mouseEvent];
@@ -269,7 +314,7 @@
 }
 
 + (NSDictionary<NSString *, NSObject *> *)visualizerDefaults {
-    return @{ @"svelte.displayAll": @YES };
+    return @{ @"svelte.displayAll": @YES, @"svelte.modifiersOnly": @NO };
 }
 
 @end
