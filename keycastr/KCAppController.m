@@ -161,10 +161,13 @@ static NSInteger kKCPrefDisplayIconInDock = 0x02;
 
 - (SRShortcut *)toggleCastingShortcut {
     if (_toggleCastingShortcut == nil) {
-        KeyCombo toggleShortcutKey;
+        KeyCombo toggleShortcutKey = { .flags = 0, .code = -1 };
         NSData *toggleShortcutKeyData = [[NSUserDefaults standardUserDefaults] dataForKey:kKCPrefCapturingHotKey];
-        if (toggleShortcutKeyData != nil) {
+        if (toggleShortcutKeyData.length == sizeof(toggleShortcutKey)) {
             [toggleShortcutKeyData getBytes:&toggleShortcutKey length:sizeof(toggleShortcutKey)];
+        }
+        if (toggleShortcutKey.code < 0) {
+            return nil;
         }
 
         _toggleCastingShortcut = [SRShortcut shortcutWithDictionary:@{SRShortcutKeyKeyCode: @(toggleShortcutKey.code),
@@ -176,9 +179,13 @@ static NSInteger kKCPrefDisplayIconInDock = 0x02;
 - (void)setToggleCastingShortcut:(SRShortcut *)toggleCastingShortcut {
     _toggleCastingShortcut = toggleCastingShortcut;
 
-    KeyCombo newKeyCombo;
-    newKeyCombo.code = toggleCastingShortcut.keyCode;
-    newKeyCombo.flags = (unsigned int)toggleCastingShortcut.modifierFlags; // migration needed to avoid cast
+    // Persist an explicit empty shortcut instead of removing the preference,
+    // which would restore the registered default on the next launch.
+    KeyCombo newKeyCombo = { .flags = 0, .code = -1 };
+    if (toggleCastingShortcut != nil) {
+        newKeyCombo.code = toggleCastingShortcut.keyCode;
+        newKeyCombo.flags = (unsigned int)toggleCastingShortcut.modifierFlags; // migration needed to avoid cast
+    }
 
     [[NSUserDefaults standardUserDefaults] setObject:[NSData dataWithBytes:&newKeyCombo length:sizeof(newKeyCombo)] forKey:kKCPrefCapturingHotKey];
 }
@@ -253,7 +260,8 @@ static NSInteger kKCPrefDisplayIconInDock = 0x02;
 
 - (void)eventTap:(KCEventTap *)tap noteKeystroke:(KCKeystroke *)keystroke
 {
-    if (keystroke.keyCode == self.toggleCastingShortcut.keyCode && (keystroke.modifierFlags & (NSEventModifierFlagControl | NSEventModifierFlagCommand | NSEventModifierFlagShift | NSEventModifierFlagOption)) == (self.toggleCastingShortcut.modifierFlags & (NSEventModifierFlagControl | NSEventModifierFlagCommand | NSEventModifierFlagShift | NSEventModifierFlagOption)))
+    SRShortcut *shortcut = self.toggleCastingShortcut;
+    if (shortcut != nil && keystroke.keyCode == shortcut.keyCode && (keystroke.modifierFlags & (NSEventModifierFlagControl | NSEventModifierFlagCommand | NSEventModifierFlagShift | NSEventModifierFlagOption)) == (shortcut.modifierFlags & (NSEventModifierFlagControl | NSEventModifierFlagCommand | NSEventModifierFlagShift | NSEventModifierFlagOption)))
 	{
         [self toggleRecording:self];
 		return;
@@ -333,9 +341,10 @@ static NSInteger kKCPrefDisplayIconInDock = 0x02;
 - (void)updateToggleShortcutDisplay:(SRShortcut *)shortcut
 {
     SRKeyCodeTransformer *transformer = [SRKeyCodeTransformer sharedTransformer];
-    [statusShortcutItem setKeyEquivalent:[transformer transformedValue:@(shortcut.keyCode)]];
+    NSString *keyEquivalent = shortcut != nil ? [transformer transformedValue:@(shortcut.keyCode)] : @"";
+    [statusShortcutItem setKeyEquivalent:keyEquivalent];
     [statusShortcutItem setKeyEquivalentModifierMask:shortcut.modifierFlags];
-    [dockShortcutItem setKeyEquivalent:[transformer transformedValue:@(shortcut.keyCode)]];
+    [dockShortcutItem setKeyEquivalent:keyEquivalent];
     [dockShortcutItem setKeyEquivalentModifierMask:shortcut.modifierFlags];
 }
 
@@ -572,10 +581,6 @@ static NSInteger kKCPrefDisplayIconInDock = 0x02;
 - (void)shortcutRecorderDidEndRecording:(SRRecorderControl *)recorder;
 {
     SRShortcut *newShortcut = recorder.objectValue;
-    if (!newShortcut) {
-        [shortcutRecorder setObjectValue:self.toggleCastingShortcut];
-        return;
-    }
     self.toggleCastingShortcut = newShortcut;
     [shortcutRecorder setObjectValue:newShortcut];
     [self updateToggleShortcutDisplay:newShortcut];

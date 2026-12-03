@@ -53,14 +53,22 @@
 
 @end
 
+// Stored in minimal.anchorRight; Left/Right retain their legacy boolean values.
+typedef NS_ENUM(NSInteger, MinimalVisualizerAnchor) {
+    MinimalVisualizerAnchorLeft = 0,
+    MinimalVisualizerAnchorRight = 1,
+    MinimalVisualizerAnchorAuto = 2,
+};
+
 @interface MinimalVisualizer : KCVisualizer <KCVisualizer>
 {
     NSWindow* _visualizerWindow;
     MinimalVisualizerView* _visualizerView;
 
-    // Last observed value of the minimal.anchorRight preference, used to detect
-    // when the user flips the anchor in Preferences (see -userDefaultsDidChange:).
-    BOOL _anchorRight;
+    MinimalVisualizerAnchor _anchor;
+    // Auto resolves to Left or Right. Keep that direction stable as content grows
+    // and resolve it again when the window moves or the preference changes.
+    MinimalVisualizerAnchor _resolvedAnchor;
 
     // Last observed font/bezel sizes, used to detect which slider the user moved
     // and to keep font and bezel size coupled (see -userDefaultsDidChange:).

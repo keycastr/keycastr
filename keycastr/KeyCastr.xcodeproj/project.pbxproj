@@ -73,6 +73,8 @@
 		AFF68CA12C05480600B98D92 /* KCUserDefaultsMigrationTests.m in Sources */ = {isa = PBXBuildFile; fileRef = AFF68CA02C05480600B98D92 /* KCUserDefaultsMigrationTests.m */; };
 		AFF68CBA2C05776000B98D92 /* KCUserDefaultsMigration.m in Sources */ = {isa = PBXBuildFile; fileRef = AFF68CB92C05776000B98D92 /* KCUserDefaultsMigration.m */; };
 		AFF68CBB2C05776000B98D92 /* KCUserDefaultsMigration.h in Headers */ = {isa = PBXBuildFile; fileRef = AFF68CB82C05776000B98D92 /* KCUserDefaultsMigration.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		C011AA012F00000000000001 /* MinimalVisualizerTests.m in Sources */ = {isa = PBXBuildFile; fileRef = C011AA032F00000000000003 /* MinimalVisualizerTests.m */; };
+		C011AA022F00000000000002 /* MinimalVisualizer.m in Sources */ = {isa = PBXBuildFile; fileRef = 1DB8252A2226E86500E123AA /* MinimalVisualizer.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -417,6 +419,7 @@
 		AFF68CA02C05480600B98D92 /* KCUserDefaultsMigrationTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KCUserDefaultsMigrationTests.m; sourceTree = "<group>"; };
 		AFF68CB82C05776000B98D92 /* KCUserDefaultsMigration.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = KCUserDefaultsMigration.h; sourceTree = "<group>"; };
 		AFF68CB92C05776000B98D92 /* KCUserDefaultsMigration.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KCUserDefaultsMigration.m; sourceTree = "<group>"; };
+		C011AA032F00000000000003 /* MinimalVisualizerTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MinimalVisualizerTests.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -685,6 +688,7 @@
 				AF20BE722C1E21B3008B758E /* KCDefaultVisualizerTests.m */,
 				AFC1721B2377CFF500292155 /* KCKeystrokeConversionTests.m */,
 				AFAA2BB72A991B39007C7BAA /* KCMouseEventVisualizerTests.m */,
+				C011AA032F00000000000003 /* MinimalVisualizerTests.m */,
 				AFF68CA02C05480600B98D92 /* KCUserDefaultsMigrationTests.m */,
 			);
 			path = KCVisualizerTests;
@@ -1155,6 +1159,8 @@
 			files = (
 				AFAA2BB82A991B39007C7BAA /* KCMouseEventVisualizerTests.m in Sources */,
 				AF20BE732C1E21B3008B758E /* KCDefaultVisualizerTests.m in Sources */,
+				C011AA012F00000000000001 /* MinimalVisualizerTests.m in Sources */,
+				C011AA022F00000000000002 /* MinimalVisualizer.m in Sources */,
 				AFF68CA12C05480600B98D92 /* KCUserDefaultsMigrationTests.m in Sources */,
 				AFC1721C2377CFF500292155 /* KCKeystrokeConversionTests.m in Sources */,
 			);

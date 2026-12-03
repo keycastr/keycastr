@@ -331,36 +331,26 @@ bezel frame</string>
                         <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                     </textFieldCell>
                 </textField>
-                <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="PUX-aY-qwd">
-                    <rect key="frame" x="237" y="285" width="54" height="17"/>
-                    <buttonCell key="cell" type="radio" title="Right" bezelStyle="regularSquare" imagePosition="left" alignment="left" inset="2" id="BtE-rf-Dw1">
-                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
-                        <font key="font" metaFont="system"/>
-                    </buttonCell>
+                <popUpButton verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="DUK-89-zpr">
+                    <rect key="frame" x="165" y="281" width="110" height="25"/>
+                    <popUpButtonCell key="cell" type="push" title="Left" bezelStyle="rounded" alignment="left" borderStyle="border" inset="2" selectedItem="anc-left-item" id="anc-popup-cell">
+                        <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
+                        <font key="font" metaFont="menu"/>
+                        <menu key="menu" id="anc-popup-menu">
+                            <items>
+                                <menuItem title="Left" state="on" id="anc-left-item"/>
+                                <menuItem title="Right" id="anc-right-item"/>
+                                <menuItem title="Auto" id="anc-auto-item"/>
+                            </items>
+                        </menu>
+                    </popUpButtonCell>
                     <constraints>
-                        <constraint firstAttribute="height" constant="17" id="caP-6T-knH"/>
+                        <constraint firstAttribute="width" constant="105" id="anc-popup-width"/>
                     </constraints>
                     <connections>
-                        <binding destination="2Th-Np-O1z" name="value" keyPath="values.minimal.anchorRight" id="Yxq-mz-YLn"/>
+                        <binding destination="2Th-Np-O1z" name="selectedIndex" keyPath="values.minimal.anchorRight" id="F72-SZ-nmm"/>
                     </connections>
-                </button>
-                <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="DUK-89-zpr">
-                    <rect key="frame" x="167" y="285" width="46" height="17"/>
-                    <buttonCell key="cell" type="radio" title="Left" bezelStyle="regularSquare" imagePosition="left" alignment="left" state="on" inset="2" id="xC8-Qp-jQF">
-                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
-                        <font key="font" metaFont="system"/>
-                    </buttonCell>
-                    <constraints>
-                        <constraint firstAttribute="height" constant="17" id="jvU-xF-U2H"/>
-                    </constraints>
-                    <connections>
-                        <binding destination="2Th-Np-O1z" name="value" keyPath="values.minimal.anchorRight" id="F72-SZ-nmm">
-                            <dictionary key="options">
-                                <string key="NSValueTransformerName">NSNegateBoolean</string>
-                            </dictionary>
-                        </binding>
-                    </connections>
-                </button>
+                </popUpButton>
                 <box autoresizesSubviews="NO" verticalHuggingPriority="750" boxType="separator" id="WcB-q2-CS9">
                     <rect key="frame" x="-47" y="311" width="467" height="5"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
@@ -395,11 +385,9 @@ bezel frame</string>
                 <constraint firstItem="2CC-Xe-JBj" firstAttribute="firstBaseline" secondItem="XAl-SB-bm6" secondAttribute="firstBaseline" id="PFR-4n-9pB"/>
                 <constraint firstAttribute="bottom" secondItem="Zgx-cj-jaD" secondAttribute="bottom" constant="20" id="PXU-s3-UXF"/>
                 <constraint firstItem="qjo-W6-kpa" firstAttribute="trailing" secondItem="Nxk-Tr-B9X" secondAttribute="trailing" id="S2s-C8-idW"/>
-                <constraint firstItem="PUX-aY-qwd" firstAttribute="leading" secondItem="DUK-89-zpr" secondAttribute="trailing" constant="24" id="Sei-4b-yeG"/>
                 <constraint firstItem="uGL-RF-K1Y" firstAttribute="leading" secondItem="29u-Uc-TyV" secondAttribute="trailing" constant="8" symbolic="YES" id="TDg-KZ-j8v"/>
                 <constraint firstItem="mwP-U4-TFC" firstAttribute="width" secondItem="uGL-RF-K1Y" secondAttribute="width" id="Y7Y-8N-4JE"/>
                 <constraint firstItem="2CC-Xe-JBj" firstAttribute="top" secondItem="kDM-l0-bIf" secondAttribute="bottom" id="Z3x-49-Vlc"/>
-                <constraint firstItem="PUX-aY-qwd" firstAttribute="centerY" secondItem="DUK-89-zpr" secondAttribute="centerY" id="alw-ix-f1O"/>
                 <constraint firstItem="XAl-SB-bm6" firstAttribute="leading" secondItem="hbr-Js-dUP" secondAttribute="leading" id="bkh-LY-vxc"/>
                 <constraint firstItem="Irr-sU-kXN" firstAttribute="top" secondItem="VU0-Os-GPT" secondAttribute="bottom" constant="6" id="cA1-fn-top"/>
                 <constraint firstItem="Irr-sU-kXN" firstAttribute="leading" secondItem="DUK-89-zpr" secondAttribute="leading" id="cA2-fn-led"/>

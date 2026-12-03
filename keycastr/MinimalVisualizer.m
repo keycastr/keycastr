@@ -264,8 +264,9 @@ static NSString *const kMinimalOriginYKey = @"minimal.originY";
     [_visualizerView noteFlagsChanged:0];
     [_visualizerWindow setContentView:_visualizerView];
 
-    _anchorRight = [self effectiveAnchorRight];
+    _anchor = [ud integerForKey:@"minimal.anchorRight"];
     [self restoreWindowPosition];
+    _resolvedAnchor = [self effectiveAnchor];
 
     // Seed the size caches and correct any pre-existing config that violates the
     // font/bezel fit constraint (see -enforceFontBezelCoupling).
@@ -307,16 +308,27 @@ static NSString *const kMinimalOriginYKey = @"minimal.originY";
     [self charactersDidChange];
 }
 
-// YES pins the right edge (content grows leftward); NO pins the left edge.
-- (BOOL)effectiveAnchorRight {
-    return [[NSUserDefaults standardUserDefaults] boolForKey:@"minimal.anchorRight"];
+- (NSRect)anchorScreenFrame {
+    return (_visualizerWindow.screen ?: NSScreen.mainScreen).frame;
+}
+
+// Resolve Auto to the edge to pin: Right grows leftward, Left grows rightward.
+- (MinimalVisualizerAnchor)effectiveAnchor {
+    if (_anchor == MinimalVisualizerAnchorAuto) {
+        NSRect frame = _visualizerWindow.frame;
+        // Compare the anchored X, not the changing content origin, so a wide
+        // keystroke that crosses the midpoint cannot flip the flow back and forth.
+        CGFloat x = _resolvedAnchor == MinimalVisualizerAnchorRight ? NSMaxX(frame) : NSMinX(frame);
+        return x >= NSMidX([self anchorScreenFrame]) ? MinimalVisualizerAnchorRight : MinimalVisualizerAnchorLeft;
+    }
+    return _anchor;
 }
 
 - (void)charactersDidChange {
     NSRect windowFrame = _visualizerWindow.frame;
     NSSize contentSize = _visualizerView.frame.size;
 
-    if ([self effectiveAnchorRight]) {
+    if (_resolvedAnchor == MinimalVisualizerAnchorRight) {
         // Right edge fixed; grows/shrinks leftward.
         CGFloat right = NSMaxX(windowFrame);
         windowFrame.size = contentSize;
@@ -357,12 +369,13 @@ static NSString *const kMinimalOriginYKey = @"minimal.originY";
 - (void)saveWindowPosition {
     NSRect frame = _visualizerWindow.frame;
     NSUserDefaults *ud = [NSUserDefaults standardUserDefaults];
-    [ud setDouble:([self effectiveAnchorRight] ? NSMaxX(frame) : NSMinX(frame))
+    [ud setDouble:(_resolvedAnchor == MinimalVisualizerAnchorRight ? NSMaxX(frame) : NSMinX(frame))
            forKey:kMinimalAnchorXKey];
     [ud setDouble:NSMinY(frame) forKey:kMinimalOriginYKey];
 }
 
 - (void)windowDidMove:(NSNotification *)notification {
+    _resolvedAnchor = [self effectiveAnchor];
     [self saveWindowPosition];
 }
 
@@ -417,12 +430,13 @@ static NSString *const kMinimalOriginYKey = @"minimal.originY";
 
     [self enforceFontBezelCoupling];
 
-    // Act on the anchor only when the preference actually flips.
-    BOOL anchorRight = [self effectiveAnchorRight];
-    if (anchorRight == _anchorRight) {
+    _anchor = [[NSUserDefaults standardUserDefaults] integerForKey:@"minimal.anchorRight"];
+    // Act only when the resolved direction changes (including Auto mode).
+    MinimalVisualizerAnchor resolvedAnchor = [self effectiveAnchor];
+    if (resolvedAnchor == _resolvedAnchor) {
         return;
     }
-    _anchorRight = anchorRight;
+    _resolvedAnchor = resolvedAnchor;
 
     // Re-anchor now rather than waiting for the next keystroke.
     [self charactersDidChange];
@@ -489,7 +503,7 @@ static NSString *const kMinimalOriginYKey = @"minimal.originY";
         @"minimal.display.specialKeys": @YES,
         @"minimal.display.allKeys": @YES,
         @"minimal.display.includeFunctionKey": @YES,
-        @"minimal.anchorRight": @NO,
+        @"minimal.anchorRight": @(MinimalVisualizerAnchorLeft),
         @"minimal.fontSize": @80.0,
         @"minimal.bezelSize": @100.0,
         @"minimal.borderRadius": @10.0,
