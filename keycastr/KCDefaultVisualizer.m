@@ -287,6 +287,14 @@ static NSRect KC_defaultFrame(void) {
 	_currentBezelView = nil;
 }
 
+- (void)bezelViewWillFadeOut:(KCDefaultVisualizerBezelView *)bezelView {
+    // The bezel can fade out before the line break if the linger time is shorter than the keystroke delay.
+    // Anything appended to it from here on would disappear along with it, so start a new bezel instead.
+    if (bezelView == _currentBezelView) {
+        [self abandonCurrentBezelView];
+    }
+}
+
 -(void) _cancelLineBreak
 {
 	[NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(abandonCurrentBezelView) object:nil];
@@ -521,6 +529,7 @@ static const int kKCBezelBorder = 6;
 -(void) beginFadeOut:(id)sender
 {
 	KCDefaultVisualizerWindow *window = (KCDefaultVisualizerWindow *)[self window];
+	[window bezelViewWillFadeOut:self];
 	KCBezelAnimation *animation = [[KCBezelAnimation alloc] initWithBezelView:self];
 	[animation fadeOutOverDuration:[[NSUserDefaults standardUserDefaults] floatForKey:@"default.fadeDuration"]];
 	[window addRunningAnimation:animation];
